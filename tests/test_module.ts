@@ -1,0 +1,29 @@
+declare module 'bun:test' {
+  type TestCallback = () => unknown | Promise<unknown>;
+  type Matchable = string | number | boolean | bigint | symbol | null | undefined | object;
+
+  interface Matchers<T = unknown> {
+    not: Matchers<T>;
+    resolves: Matchers<Awaited<T>>;
+    rejects: Matchers<unknown>;
+    toContain(expected: unknown): void;
+    toHaveLength(expected: number): void;
+    toHaveBeenCalledWith(...args: unknown[]): void;
+  }
+
+  interface Expect {
+    <T extends Matchable | Promise<unknown>>(actual: T): Matchers<T>;
+    (actual: () => unknown): Matchers<unknown>;
+  }
+
+  interface Spy {
+    mockImplementation(fn: (...args: unknown[]) => unknown): Spy;
+    mockRestore(): void;
+  }
+
+  export const describe: (name: string, callback: TestCallback) => void;
+  export const test: (name: string, callback: TestCallback) => void;
+  export const afterEach: (callback: TestCallback) => void;
+  export const expect: Expect;
+  export const spyOn: (object: object, method: string) => Spy;
+}
